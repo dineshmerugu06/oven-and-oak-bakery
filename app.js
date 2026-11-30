@@ -22,7 +22,7 @@ function scrollToEl(el){ if(lenis){lenis.scrollTo(el,{offset:-64})} else {el.scr
 var header=$('.site-header'), hero=$('.hero');
 function onScroll(){
   var y=window.scrollY||0;
-  if(header) header.classList.toggle('is-solid', y>window.innerHeight*0.75 && !hero);
+  if(header && !hero) header.classList.add('is-solid');
   if(header && hero) header.classList.toggle('is-solid', y>window.innerHeight*0.85);
 }
 window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
@@ -44,7 +44,7 @@ function setChapter(i){
     var src=chapters[i].getAttribute('data-photo');
     if(src && insetImg.getAttribute('src')!==src) insetImg.setAttribute('src',src);
   }
-  progress.forEach(function(p,j){p.classList.toggle('on',j<=i+1)});
+  progress.forEach(function(p,j){p.classList.toggle('on',j<=i+2)});
 }
 if(chapters.length){
   var io=new IntersectionObserver(function(es){

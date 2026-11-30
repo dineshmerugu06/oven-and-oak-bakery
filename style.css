@@ -33,7 +33,7 @@ h2{font-size:clamp(2rem,4vw,3.6rem)}
 /* header */
 .site-header{position:fixed;top:0;left:0;right:0;z-index:100;height:var(--header-height);display:flex;align-items:center;justify-content:space-between;padding:0 var(--page-margin);color:#fff;transition:background .3s,color .3s}
 .site-header.is-solid{background:var(--limewash);color:var(--steel-900);box-shadow:0 1px 0 var(--plaster-200)}
-.site-header.is-solid a{color:var(--steel-900)}
+.site-header.is-solid a,.site-header.is-solid nav a{color:var(--steel-900)}
 .wordmark{font-family:var(--font-serif);font-size:1.35rem;letter-spacing:.02em;text-decoration:none;color:#fff}
 .site-header nav{display:flex;gap:2rem}
 .site-header nav a{color:#fff;text-decoration:none;font-size:.95rem}
