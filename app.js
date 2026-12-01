@@ -87,20 +87,36 @@ if (heroVideo) {
   heroVideo.addEventListener('canplay', playIt); playIt();
 }
 
-/* ---------- HERO: wireframe -> photo/video resolve, SCRUBBED by scroll ---------- */
+/* ---------- HERO: wireframe -> photo/video resolve ON LOAD, then scroll parallax ----------
+   Round-2 visibility fix: the old scrub-only timeline kept the hero stuck at
+   progress 0 (video opacity 0, heading blur(8px)/opacity .2, caption + search
+   invisible) until the user scrolled, and re-blurred on return to top. The
+   .hero__photo container is opacity:0 in CSS until .is-resolved, a class the
+   GSAP branch never added, so photo AND video were invisible at any scroll.
+   Now the hero auto-resolves ~1.5-2s after load with no scrolling; the scroll
+   scrub afterwards controls scale/parallax ONLY and can never hide or blur it. */
 if (hero && hasGsap && !reduced) {
   var h1 = $('.hero h1'), cap = $('.hero__caption'), hbot = $('.hero__bottom');
   gsap.set('.hero__wire', { opacity: 1 });
   gsap.set(heroVideo, { opacity: 0, scale: 1.18 });
   gsap.set('.hero__photo img', { opacity: 1, scale: 1.08 });
+  gsap.set([cap, hbot], { y: 30, opacity: 0 });
+  var heroDone = false;
+  function heroIntro() {
+    if (heroDone) return; heroDone = true;
+    hero.classList.add('is-resolved'); // CSS: .hero__photo opacity -> 1, h1 blur -> 0
+    gsap.to('.hero__wire', { opacity: 0, duration: 1.4, ease: 'power2.out', delay: 0.1 });
+    gsap.to(heroVideo, { opacity: 1, duration: 1.6, ease: 'power2.out', delay: 0.15 });
+    gsap.to([cap, hbot], { y: 0, opacity: 1, duration: 0.9, ease: 'power2.out', delay: 0.35 });
+  }
+  window.addEventListener('load', function () { setTimeout(heroIntro, 350); });
+  setTimeout(heroIntro, 1800); // fallback if load is slow
   gsap.timeline({
     scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=90%', scrub: 0.6, pin: true, anticipatePin: 1 }
   })
-  .to('.hero__wire', { opacity: 0, scale: 1.04, duration: 1, ease: 'none' }, 0)
-  .to(heroVideo, { opacity: 1, scale: 1, duration: 1, ease: 'none' }, 0)
-  .to('.hero__photo img', { scale: 1, duration: 1, ease: 'none' }, 0)
-  .fromTo(h1, { filter: 'blur(8px)', opacity: 0.2 }, { filter: 'blur(0px)', opacity: 1, duration: 0.6, ease: 'none' }, 0)
-  .fromTo([cap, hbot], { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'none' }, 0.1);
+  .to('.hero__wire', { scale: 1.04, duration: 1, ease: 'none' }, 0)
+  .to(heroVideo, { scale: 1, duration: 1, ease: 'none' }, 0)
+  .to('.hero__photo img', { scale: 1, duration: 1, ease: 'none' }, 0);
 } else if (hero) {
   // No GSAP / reduced motion: old timed resolve so the hero is never stuck on wireframe.
   setTimeout(function () { hero.classList.add('is-resolved'); }, 900);
